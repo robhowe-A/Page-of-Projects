@@ -99,7 +99,7 @@ public class FrameSelectionOption
 
             if (hrefColl.Length == 3 || 
                 (hrefColl.Length > 1 && 
-                        (hrefColl[1].Contains(@"TitleOverride") || hrefColl[1].Contains(@"Code")
+                        (hrefColl[1].Contains(@"TitleOverride") || hrefColl[1].Contains(@"Code") || hrefColl[1].Contains(@"Reference")
                 )))
             {
                 linkTitle = hrefColl[2]; //href is the title

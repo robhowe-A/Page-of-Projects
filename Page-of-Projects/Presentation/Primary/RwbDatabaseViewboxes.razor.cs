@@ -63,15 +63,15 @@ public partial class RwbDatabaseViewboxes : ComponentBase
             try
             {
                 _arRows = await dbContext.access_record.AsNoTracking()
+                                         .Where(x => x.AnonymousUserId >= 1) // 0 is localhost
                                          .OrderBy(k => k.AnonymousUserId)
-                                         .ThenBy(k => k.LastAccessed)
-                                         .Where(x => x.AnonymousUserId >= 0)
-                                         .OrderByDescending(i => i.LastAccessed)
+                                         .ThenBy(k => k.UserAgentId)
+                                         .ThenByDescending(i => i.LastAccessed)
                                          .Take(Convert.ToInt16(QueryLimit))
                                          .ToArrayAsync();
 
                 _auRows = await dbContext.anonymous_user.AsNoTracking()
-                                         .Where(x => x.AnonymousUserId >= 1)
+                                         .Where(x => x.AnonymousUserId >= 1) // localhost is removed
                                          .OrderByDescending(i => i.AnonymousUserId)
                                          .Take(Convert.ToInt16(QueryLimit))
                                          .ToArrayAsync();

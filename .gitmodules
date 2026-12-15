@@ -1,3 +1,6 @@
 [submodule "src-private"]
 	path = src-private
 	url = https://github.com/robhowe-A/Sln-Page-Of-Projects.git
+[submodule "TrafficRecord"]
+	path = TrafficRecord
+	url = http://github.com/robhowe-A/TrafficRecord.git
