@@ -50,6 +50,7 @@ builder.Services.AddProjectsContext(gitHubCollaboratorConString, conString);
 builder.Services.StartAgentHeartbeat();
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddControllers(options => { options.EnableEndpointRouting = true; });
+builder.Services.AddHttpContextAccessor();
 
 var app = builder.Build();
 
@@ -57,6 +58,7 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment()) app.UseExceptionHandler("/Error", true);
 
 app.UseProjectSecurityHeaders();
+app.AwaitDatabaseContext();
 
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
