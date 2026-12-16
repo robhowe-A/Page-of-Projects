@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
+using ProjectsPage.Domain;
 using ProjectsPage.Infrastructure;
 
 namespace ProjectsPage.Components.Primary;
@@ -18,7 +19,7 @@ public class SiteOption
     public required string Url { get; set; }
 };
 
-public partial class CheckStatuses : ComponentBase
+public partial class CheckStatuses
 {
     private List<string> UrlsToCheck { get; set; } = new();
 
@@ -65,4 +66,13 @@ public partial class CheckStatuses : ComponentBase
     }
     private readonly ProjectsHeartbeatFetch _projectsHeartbeatFetch = new();
 
+    [Inject] public PageTrafficRecorder PageTrafficRecorder { get; set; } = default!;
+
+    protected override void OnInitialized()
+    {
+        if (RendererInfo.IsInteractive)
+            return;
+
+        PageTrafficRecorder.RecordPageTraffic();
+    }
 };

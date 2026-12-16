@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.AspNetCore.Mvc.ViewFeatures
+@using ProjectsPage.Domain
 @inject ITempDataDictionaryFactory TempDataFactory
 @namespace ProjectsPage.Components.Primary
 
@@ -160,7 +161,14 @@
             TempData.Remove("AccessResult"); //No repository controller return
         TempData.Save();
         }
+
+        if (RendererInfo.IsInteractive)
+            return;
+
+        PageTrafficRecorder.RecordPageTraffic();
     }
+
+    [Inject] public PageTrafficRecorder PageTrafficRecorder { get; set; } = default!;
 
     private Dictionary<string, int> privateAccessRepositories = new();
     private Dictionary<int, string> _privateAccessRepositories = new();

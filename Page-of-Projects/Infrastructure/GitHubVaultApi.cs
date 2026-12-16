@@ -1,6 +1,5 @@
 ﻿// --Copyright (c) 2026 Robert A. Howell
 
-using System.Text;
 using System.Text.RegularExpressions;
 using Azure;
 using Azure.Identity;

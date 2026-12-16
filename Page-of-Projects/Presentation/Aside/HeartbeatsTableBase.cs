@@ -1,12 +1,15 @@
 ﻿// --Copyright (c) 2026 Robert A. Howell
 
+using Microsoft.AspNetCore.Components;
 using ProjectsPage.Domain;
 using ProjectsPage.Infrastructure;
 
 namespace ProjectsPage.Components.Pages;
 
 public abstract class HeartbeatsTableBase : FoldingDataTable
-{
+{ 
+    [Inject] public PageTrafficRecorder PageTrafficRecorder { get; set; } = default!;
+
     protected readonly Func<string, IEnumerable<HeartbeatData>,
             DateTime, Comparer<HeartbeatData>, (Predicate<HeartbeatData>, SortedSet<HeartbeatData>)> GetLoopDataSet =
             (dateMeasure, heartbeats, date, recordComparison) =>

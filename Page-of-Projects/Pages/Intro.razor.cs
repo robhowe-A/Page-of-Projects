@@ -1,27 +1,19 @@
 ﻿// --Copyright (c) 2026 Robert A. Howell
 
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Http;
-using TrafficRecord.Data;
-using TrafficRecord.Domain.Models;
+using ProjectsPage.Domain;
 
 namespace ProjectsPage.Pages;
 
-public partial class Intro : ComponentBase
+public partial class Intro
 {
-    [Inject] private ILogger<Intro> Logger { get; set; } = default!;
-    [Inject] private IHttpContextAccessor HttpContextAccessor { get; set; } = default!;
+    [Inject] public PageTrafficRecorder PageTrafficRecorder { get; set; } = default!;
 
     protected override void OnInitialized()
     {
-        TrafficRecordQueue Record = new(Logger);
-        var context = HttpContextAccessor.HttpContext;
-        if (context is null)
-        {
-            Logger.LogWarning("HttpContext is not available for Intro component.");
+        if (RendererInfo.IsInteractive)
             return;
-        }
 
-        _ = new PageTrafficRecorder(nameof(Intro), Logger, Record, context);
+        PageTrafficRecorder.RecordPageTraffic();
     }
 }

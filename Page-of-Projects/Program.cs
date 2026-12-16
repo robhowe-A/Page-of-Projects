@@ -2,6 +2,7 @@
 
 using Microsoft.AspNetCore.CookiePolicy;
 using ProjectsPage.Components;
+using ProjectsPage.Domain;
 using ProjectsPage.Extensions;
 using ProjectsPage.Services;
 
@@ -51,6 +52,7 @@ builder.Services.StartAgentHeartbeat();
 builder.Services.AddResponseCompression(options => options.EnableForHttps = true);
 builder.Services.AddControllers(options => { options.EnableEndpointRouting = true; });
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<PageTrafficRecorder>();
 
 var app = builder.Build();
 
