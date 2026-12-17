@@ -18,8 +18,6 @@ public class PageTrafficRecorder
 
     public void RecordPageTraffic()
     {
-
-        TrafficRecordQueue Record = new(_logger);
         var context = _httpContextAccessor.HttpContext;
         if (context is null)
         {
@@ -28,6 +26,6 @@ public class PageTrafficRecorder
             return;
         }
 
-        _ = new TrafficRecord.Domain.Models.PageTrafficRecorder(nameof(ProjectsSummary), _logger, Record, context);
+        _ = new TrafficRecord.Domain.Models.PageTrafficRecorder(nameof(ProjectsSummary), _logger, context);
     }
 }
