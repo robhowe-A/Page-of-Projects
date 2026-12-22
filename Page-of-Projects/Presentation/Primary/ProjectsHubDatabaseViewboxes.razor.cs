@@ -16,7 +16,7 @@ public partial class ProjectsHubDatabaseViewboxes : HeartbeatsTableBase
     private List<HeartbeatData> _heartbeatsAll = [];
     private List<HeartbeatData> _heartbeats1000 = [];
     private string LimitWarning { get; set; } = string.Empty;
-    private uint QueryLimit { get; set; } = 1000;
+    private uint QueryLimit { get; set; } = 30000;
 
     private bool? _isHeartbeatPendingData = true; //state=1,pending data
 

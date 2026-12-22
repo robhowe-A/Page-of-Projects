@@ -28,7 +28,7 @@ public partial class SpaceflightDatabaseViewboxes : ComponentBase
 
     private string LimitWarning { get; set; } = string.Empty;
     private string ApodLimitWarning { get; set; } = string.Empty;
-    private uint QueryLimit { get; set; } = 1000;
+    private uint QueryLimit { get; set; } = 20000;
 
     private Task OnArticleFilterFindComplete((List<SpaceflightArticle> rows, bool isLimitReached) userQuery)
     {

@@ -124,7 +124,7 @@
                                 }
                             }
 
-                            if (IsExpanded(yearKey) && IsExpanded(monthKey) && IsExpanded(dayKey))
+                            if (dayHeartbeats.Count > 0 & (IsExpanded(yearKey) && IsExpanded(monthKey) && IsExpanded(dayKey)))
                             {
                                 <RowGenerator Items="@SortVisibleHeartbeats(dayHeartbeats)">
                                     <HeaderTemplate>
