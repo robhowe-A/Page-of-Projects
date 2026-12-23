@@ -49,10 +49,8 @@ A project service has been added to assist in code viewing/reviews. Any GitHub u
 - <u>Database‑first topology</u> — Schema‑driven data modeling where the structure defines the ORM layer, a strongly typed source base, and stable query surfaces.
 - <u>Scalable, maintainable, tailored design</u> — Architecture optimized for scalability: modular services, cloud‑ready endpoints, async pipelines, and separation of concerns across layers.
 - <u>Custom components</u>
-    - *Search feature* — Query‑driven filtering with keyword inputs; try terms like Frontend, .NET, database, cloud, or Azure.
-    - *Details panel* — High‑level project insights rendered dynamically from structured metadata.
+    - *Summaries* — High‑level project insights rendered dynamically from structured metadata.
 - <u>Event‑driven UI behavior</u> — DOM event hooks, async handlers, and dynamic element generation.
-- <u>Node + npm pipeline</u> — Build automation, bundling, minification, and standards‑based ES compilation.
 - <u>Cloud‑ready hosting</u> — Windows hosting, Kestrel web server, and optional cloud deployment.
 - <u>Security‑tested architecture</u> — Validated using industry tools.
 - <u>Open‑source samples</u> — Public GitHub repsitory.
