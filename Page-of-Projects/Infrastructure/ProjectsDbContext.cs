@@ -1,5 +1,7 @@
 ﻿// --Copyright (c) 2026 Robert A. Howell
 
+using Azure.Identity;
+using Azure.Security.KeyVault.Secrets;
 using Microsoft.EntityFrameworkCore;
 using ProjectsPage.Domain;
 
@@ -46,22 +48,47 @@ internal sealed class ProjectsDbContext : DbContext
 
 internal sealed class DbConnectionString
 {
-    public static string GetDbConnectionString(string connectionString)
+    public static string GetDbConnectionString(string connectionStringKeyName)
     {
+        string? cs = string.Empty;
+        var connectionStringKey = $"ConnectionStrings:{connectionStringKeyName}";
+
+        var configBuilder = new ConfigurationBuilder().AddEnvironmentVariables();
+
 #if DEBUG || LOOPBACK
-
-        //Create a context for this backend request to use
-        var iConfig =
-                new ConfigurationBuilder().AddEnvironmentVariables().AddUserSecrets
-                        (System.Reflection.Assembly.GetExecutingAssembly()).Build();
-        var str = iConfig.GetConnectionString(connectionString) ?? string.Empty;
-
-#else
-        //Create a context for this backend request to use
-        var iConfig = new ConfigurationBuilder().AddEnvironmentVariables().Build();
-        string str = System.Environment.GetEnvironmentVariable(connectionString, EnvironmentVariableTarget.Machine) ??
-                     string.Empty;
+        configBuilder.AddUserSecrets(System.Reflection.Assembly.GetExecutingAssembly());
 #endif
-        return str ?? throw new NullReferenceException("Connection string is empty.");
+        var iConfig = configBuilder.Build();
+
+        // Azure Key Vault primary.
+        var keyVaultUri = iConfig["KeyVault:Uri"];
+        if (!string.IsNullOrWhiteSpace(keyVaultUri))
+        {
+            // Configured secret stored as "ConnectionStrings--<name>".
+            var secretName = $"ConnectionStrings--{connectionStringKeyName}";
+            var secret = GetAzKeyVaultConnectionString(
+                                                       keyVaultUri: keyVaultUri,
+                                                       secretName: secretName);
+
+            configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
+                                                {
+                                                        [connectionStringKey] = secret
+                                                });
+            iConfig = configBuilder.Build();
+        }
+
+        if (string.IsNullOrWhiteSpace(cs)) //Fallback: try environment "ConnectionStrings:<name>"
+            cs = iConfig.GetConnectionString(connectionStringKeyName) ?? iConfig[connectionStringKey];
+
+        return cs ?? throw new InvalidOperationException("Connection string is empty.");
+    }
+
+    private static string GetAzKeyVaultConnectionString(string keyVaultUri, string secretName)
+    {
+        var secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
+        var secret = secretClient.GetSecret(secretName);
+
+        return secret.Value.Value;
     }
 };
+

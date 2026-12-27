@@ -54,7 +54,17 @@ public class GitHubVaultApi
     private KeyVaultSecret KeyVaultOwnerSecret { get; init; }
     private KeyVaultSecret KeyVaultCollaboratorTokenSecret { get; init; }
 
-    private const string KeyVaultVaultUri = @"https://keyvaultpremiumonly.vault.azure.net/";
+    private string KeyVaultVaultUri
+    {
+        get
+        {
+            var configBuilder = new ConfigurationBuilder().AddEnvironmentVariables();
+#if DEBUG || LOOPBACK
+            configBuilder.AddUserSecrets(System.Reflection.Assembly.GetExecutingAssembly());
+#endif
+            return configBuilder.Build().GetValue<string>("KeyVault:Uri") ?? throw new InvalidOperationException("KeyVault:Uri environment variable is not set.");
+        }
+    }
 
     private SecretClient SecretClient { get; init; } 
 
