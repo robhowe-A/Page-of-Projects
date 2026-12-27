@@ -54,17 +54,31 @@ public class GitHubVaultApi
     private KeyVaultSecret KeyVaultOwnerSecret { get; init; }
     private KeyVaultSecret KeyVaultCollaboratorTokenSecret { get; init; }
 
-    private string KeyVaultVaultUri
+    private string KeyVaultVaultUri => KeyVaultUriLazy.Value;
+
+    private static readonly Lazy<string> KeyVaultUriLazy = new(() =>
     {
-        get
-        {
-            var configBuilder = new ConfigurationBuilder().AddEnvironmentVariables();
+        var configBuilder = new ConfigurationBuilder().AddEnvironmentVariables();
+
 #if DEBUG || LOOPBACK
-            configBuilder.AddUserSecrets(System.Reflection.Assembly.GetExecutingAssembly());
+        configBuilder.AddUserSecrets(System.Reflection.Assembly.GetExecutingAssembly(), optional: true);
 #endif
-            return configBuilder.Build().GetValue<string>("KeyVault:Uri") ?? throw new InvalidOperationException("KeyVault:Uri environment variable is not set.");
+        var value = configBuilder.Build().GetValue<string>("KeyVault:Uri");
+
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            throw new InvalidOperationException(
+             "KeyVault:Uri is not set. Set the KeyVault:Uri environment variable.");
         }
-    }
+
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri) ||
+            uri.Scheme != Uri.UriSchemeHttps)
+        {
+            throw new InvalidOperationException(
+             "KeyVault:Uri must be an absolute https URI.");
+        }
+        return value;
+    }, true);
 
     private SecretClient SecretClient { get; init; } 
 
