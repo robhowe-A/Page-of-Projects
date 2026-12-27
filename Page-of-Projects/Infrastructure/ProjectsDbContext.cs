@@ -1,5 +1,6 @@
 ﻿// --Copyright (c) 2026 Robert A. Howell
 
+using Azure;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
 using Microsoft.EntityFrameworkCore;
@@ -70,11 +71,14 @@ internal sealed class DbConnectionString
                                                        keyVaultUri: keyVaultUri,
                                                        secretName: secretName);
 
-            configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
-                                                {
-                                                        [connectionStringKey] = secret
-                                                });
-            iConfig = configBuilder.Build();
+            if (!string.IsNullOrWhiteSpace(secret))
+            {
+                configBuilder.AddInMemoryCollection(new Dictionary<string, string?>
+                                                    {
+                                                            [connectionStringKey] = secret
+                                                    });
+                iConfig = configBuilder.Build();
+            }
         }
 
         if (string.IsNullOrWhiteSpace(cs)) //Fallback: try environment "ConnectionStrings:<name>"
@@ -83,12 +87,34 @@ internal sealed class DbConnectionString
         return cs ?? throw new InvalidOperationException("Connection string is empty.");
     }
 
-    private static string GetAzKeyVaultConnectionString(string keyVaultUri, string secretName)
+    private static string? GetAzKeyVaultConnectionString(string keyVaultUri, string secretName)
     {
-        var secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
-        var secret = secretClient.GetSecret(secretName);
+        ArgumentException.ThrowIfNullOrWhiteSpace(keyVaultUri);
+        ArgumentException.ThrowIfNullOrWhiteSpace(secretName);
 
-        return secret.Value.Value;
+        try
+        {
+            var secretClient = new SecretClient(new Uri(keyVaultUri), new DefaultAzureCredential());
+            var secret = secretClient.GetSecret(secretName);
+
+            return secret.Value.Value;
+        }
+        catch (RequestFailedException e) when (e.ErrorCode == "SecretNotFound")
+        { //Exception message from Azure for when secret is not found
+            WriteLine($"WARN: Client username key not found in Key Vault");
+            return null;
+        }
+        catch (Exception e) when (e is FormatException or AuthenticationFailedException)
+        {
+            System.Diagnostics.Trace.TraceError(
+                                                $"Failed to read Key Vault secret '{secretName}': {e}");
+
+            return null;
+        }
+        catch (Exception e)
+        {
+            throw new InvalidOperationException($"Failed to retrieve secret from Azure Key Vault: {e.Message}", e);
+        }
     }
 };
 
