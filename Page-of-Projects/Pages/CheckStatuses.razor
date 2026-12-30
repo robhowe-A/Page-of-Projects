@@ -78,7 +78,7 @@
     private readonly Dictionary<string, string> _statuses = new();
 
     private readonly HealthCheck _healthCheck = new();
-    private static readonly List<DomainOption> DomainOptions = FrameSelection.DomainOptionsData(Projects.Domains);
+    private static readonly List<DomainOption> DomainOptions = GlobalNavPanel.DomainOptionsData(Projects.Domains);
 
     private int SuccessCount => _projectsHeartbeatFetch.ProjectsHeartbeatSuccessCount();
     private int FailureCount => _projectsHeartbeatFetch.ProjectsHeartbeatUnsuccessfulCount();
